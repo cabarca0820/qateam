@@ -75,6 +75,17 @@ async def main():
             print(f"\nCould not find JSON in output. Raw text:\n{final_text}")
     except Exception as e:
         print(f"\nError parsing output: {e}")
+    finally:
+        # Explicitly close the toolsets to prevent asyncio/anyio errors
+        print("Cleaning up toolsets...")
+        from agents.functional_tester import playwright_toolset
+        from agents.shared_tools import github_toolset
+        
+        if hasattr(playwright_toolset, 'close'):
+            await playwright_toolset.close()
+        if hasattr(github_toolset, 'close'):
+            await github_toolset.close()
+        print("Cleanup complete.")
 
 if __name__ == "__main__":
     asyncio.run(main())
